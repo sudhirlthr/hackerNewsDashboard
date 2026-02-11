@@ -1,0 +1,7 @@
+1. http://localhost:8080/actuator/metrics/resilience4j.retry.calls
+2. http://localhost:8080/actuator/metrics/resilience4j.retry.calls?tag=kind:successful_with_retry
+3. http://localhost:8080/actuator/metrics/resilience4j.retry.calls?tag=kind:failed_with_retry
+4.
+
+
+fo r deleteing redis cache: redis-cli --scan --pattern "HN_*" | xargs redis-cli UNLINK

@@ -1,0 +1,87 @@
+server:
+  port: 8080
+  name: Scrapper DashBoard Application
+# logging
+logging:
+  level:
+    io.github.resilience4j.retry: DEBUG
+    org.apache.kafka.clients.producer: DEBUG
+
+# for actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,resilience4j  # Specifically include resilience4j
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+    retries:
+      enabled: true  # Add this for Retry health
+
+#for virtual Thread
+## application.properties
+#spring.task.scheduling.pool.size=5
+spring:
+  threads:
+    virtual:
+      enabled: true
+  task:
+    scheduling:
+      pool:
+        size: 5
+  kafka:
+    producer:
+      acks: all
+
+
+
+kafka:
+  server: 127.0.0.1:9092
+  topic: hacker-news-stories
+  newStoriesTopic: hacker-news-new-stories
+  lingerMs: 20
+  batchSize: 32768
+  compressionType: snappy
+  url: http://localhost:8080/api/news/topstoriesdetails
+  consumerGroupId: hn-stories-consumer-groupId
+  limit: 10
+  producerAckConfig: all
+
+news:
+  default:
+    url: https://hacker-news.firebaseio.com/v0
+  topstories:
+    path: topstories.json
+
+# for circuit breaker
+resilience4j:
+#  retry:
+#    retryAspectOrder: 1
+#    instances:
+#      hackerNewsService:
+#        maxAttempts: 3
+#        waitDuration: 2s
+#        enableExponentialBackoff: true
+#        exponentialBackoffMultiplier: 2
+#        retryExceptions:
+#          - org.springframework.web.client.RestClientException
+#          - java.util.concurrent.TimeoutException
+#    metrics:
+#      enabled: true
+#      legacy:
+#        enabled: true
+  circuitbreaker:
+    #circuitBreakerAspectOrder: 2
+    instances:
+      hackerNewsService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowType: COUNT_BASED
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50

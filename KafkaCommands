@@ -1,0 +1,4 @@
+1. ./kafka-topics.sh --bootstrap-server broker:29092 --delete --topic hn-stories
+2. ./kafka-topics.sh --create --topic hn-stories --bootstrap-server broker:29092
+3. ./kafka-topics.sh --bootstrap-server broker:29092 --alter --topic hn-stories --partitions 3
+4.
